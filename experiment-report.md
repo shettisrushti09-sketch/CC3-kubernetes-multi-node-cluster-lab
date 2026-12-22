@@ -1,189 +1,221 @@
+
 # Kubernetes Multi-Node Cluster Lab
 
-## 1. Experiment Title
+A hands-on Kubernetes laboratory project demonstrating the creation of a three-node Kubernetes cluster using Kind, deployment of an NGINX application, and application scaling.
 
-Building a Three-Node Kubernetes Cluster Using Kind and Deploying an NGINX Application.
+## Project Overview
 
-## 2. Aim
+This project demonstrates how to create and manage a multi-node Kubernetes cluster in a local Windows environment using Docker Desktop, Kind, and kubectl.
 
-To create a multi-node Kubernetes cluster on Windows using Kind, deploy an NGINX application, scale the deployment, and observe how Kubernetes manages application Pods across the cluster.
+The cluster consists of:
+- 1 Control-plane node
+- 2 Worker nodes
 
-## 3. Objectives
+An NGINX application is deployed and scaled from 3 replicas to 6 replicas to demonstrate Kubernetes workload management.
 
-- Understand the basic architecture of Kubernetes.
-- Create a three-node Kubernetes cluster using Kind.
-- Identify the roles of the control-plane and worker nodes.
-- Inspect Kubernetes system components and Pods.
+## Objectives
+
+- Create a multi-node Kubernetes cluster using Kind.
+- Understand the roles of control-plane and worker nodes.
+- Inspect Kubernetes system components.
 - Deploy an NGINX application.
-- Scale the application from three replicas to six replicas.
-- Observe Pod distribution and Kubernetes events.
+- Scale the application from 3 to 6 replicas.
+- Observe Pod distribution across cluster nodes.
+- Inspect deployments and Kubernetes events.
 
-## 4. Software and Tools Required
+## Technologies Used
 
-The experiment uses the following tools:
+| Technology | Purpose |
+|---|---|
+| Windows | Host operating system |
+| WSL 2 | Linux environment support |
+| Docker Desktop | Container runtime |
+| Kind | Local Kubernetes cluster |
+| Kubernetes | Container orchestration |
+| kubectl | Cluster management |
+| NGINX | Sample web application |
+| YAML | Configuration files |
 
-- **Windows 10/11:** Host operating system.
-- **WSL 2:** Provides the Linux environment required by Docker Desktop.
-- **Docker Desktop:** Runs the Kubernetes nodes as containers.
-- **Kind:** Creates and manages the local Kubernetes cluster.
-- **kubectl:** Command-line tool used to communicate with the Kubernetes cluster.
-- **NGINX:** Web server application deployed inside the cluster.
-- **PowerShell:** Terminal used to execute the lab commands.
+## Cluster Architecture
 
-## 5. Kubernetes Cluster Architecture
+The cluster contains three nodes:
 
-The experiment uses a three-node Kubernetes cluster consisting of:
+- **Control-plane:** Manages cluster operations.
+- **Worker Node 1:** Runs application workloads.
+- **Worker Node 2:** Runs application workloads.
 
-- **One control-plane node:** Manages the cluster and coordinates its operations.
-- **Two worker nodes:** Run application workloads and Kubernetes Pods.
+![Kubernetes Cluster Architecture](architecture.png)
 
-The control plane includes components such as:
+## Implementation and Screenshots
 
-- API Server
-- Scheduler
-- Controller Manager
-- etcd
+The following screenshots document the practical implementation of the experiment.
 
-The worker nodes contain components such as kubelet and kube-proxy and are responsible for running application workloads.
+### 1. Kubernetes Cluster Nodes
 
-Kind runs the cluster nodes as Docker containers on the host machine.
+Displays the three nodes created using Kind, including one control-plane and two worker nodes.
 
-## 6. Cluster Configuration
+![Cluster Nodes](screenshots/01-cluster-nodes.png)
 
-The cluster configuration is defined in `config/kind-config.yaml`.
+### 2. Kubernetes System Pods
 
-The configuration specifies one control-plane node and two worker nodes.
+Displays the system Pods running in the `kube-system` namespace.
 
-```yaml
-kind: Cluster
-apiVersion: kind.x-k8s.io/v1alpha4
-nodes:
-  - role: control-plane
-  - role: worker
-  - role: worker
-```
+![System Pods](screenshots/02-system-pods.png)
 
-## 7. Implementation Procedure
+### 3. NGINX Deployment with 3 Replicas
 
-### Step 1: Verify the Required Tools
+Shows the initial NGINX application deployment with three replicas.
 
-The following commands are used to check the installed tools and Docker environment.
+![NGINX 3 Replicas](screenshots/03-nginx-3-replicas.png)
 
-```powershell
+### 4. Scaling NGINX to 6 Replicas
+
+Demonstrates increasing the desired replica count from three to six.
+
+![NGINX 6 Replicas](screenshots/04-nginx-6-replicas.png)
+
+### 5. Six Running NGINX Pods
+
+Displays the six NGINX Pods after scaling.
+
+![Six Running Pods](screenshots/05-nginx-six-running-pods.png)
+
+### 6. Deployment Details
+
+Shows detailed information about the Kubernetes Deployment.
+
+![Deployment Details](screenshots/06-deployment-details.png)
+
+### 7. Pod Distribution
+
+Displays how application Pods are distributed across the Kubernetes nodes.
+
+![Pod Distribution](screenshots/07-pod-distribution.png)
+
+### 8. Kubernetes Events
+
+Displays Kubernetes events generated during cluster and application operations.
+
+![Kubernetes Events](screenshots/08-kubernetes-events.png)
+
+## Experiment Workflow
+
+### Step 1: Verify the Environment
+
+```bash
 docker version
-docker run hello-world
 kubectl version --client
 kind version
 ```
 
-### Step 2: Create the Kubernetes Cluster
+### Step 2: Create the Cluster
 
-The cluster is created using the Kind configuration file.
-
-```powershell
+```bash
 kind create cluster --config kind-config.yaml
 ```
 
-The cluster information is checked using:
+Verify the nodes:
 
-```powershell
-kubectl cluster-info --context kind-kind
-```
-
-The available nodes are displayed using:
-
-```powershell
+```bash
 kubectl get nodes
 ```
 
-Docker containers running the cluster nodes can be inspected using:
+### Step 3: Inspect System Pods
 
-```powershell
-docker ps
-```
-
-### Step 3: Inspect Kubernetes System Components
-
-The system Pods running in the kube-system namespace are inspected using:
-
-```powershell
+```bash
 kubectl get pods -n kube-system -o wide
 ```
 
-This helps identify the Kubernetes control-plane and networking components.
+### Step 4: Deploy NGINX
 
-### Step 4: Deploy the NGINX Application
-
-An NGINX Deployment named `web` is created with three replicas.
-
-```powershell
+```bash
 kubectl create deployment web --image=nginx --replicas=3
 ```
 
-The deployment status is checked using:
+Verify the deployment:
 
-```powershell
+```bash
 kubectl get deployments
-```
-
-The running Pods and their node assignments are inspected using:
-
-```powershell
 kubectl get pods -o wide
 ```
 
-### Step 5: Scale the Deployment
+### Step 5: Scale the Application
 
-The NGINX deployment is scaled from three replicas to six replicas.
-
-```powershell
+```bash
 kubectl scale deployment web --replicas=6
 ```
 
-The Pods are inspected again using:
+Verify the Pods:
 
-```powershell
+```bash
 kubectl get pods -o wide
 ```
 
-This demonstrates how Kubernetes adjusts the number of application replicas according to the desired replica count.
+### Step 6: Inspect Cluster Activity
 
-## 8. Observations
+```bash
+kubectl describe deployment web
+kubectl get events
+```
 
-The following observations were recorded during the experiment:
+## Repository Structure
 
-1. A Kubernetes cluster was configured with one control-plane node and two worker nodes.
-2. Kubernetes system Pods were inspected in the `kube-system` namespace.
-3. An NGINX Deployment named `web` was created with three replicas.
-4. The deployment was scaled to six replicas.
-5. The running Pods and their node distribution were inspected.
-6. Kubernetes deployment details and cluster events were examined.
+```text
+CC3-kubernetes-multi-node-cluster-lab/
+│
+├── docs/
+│   └── troubleshooting.md
+│
+├── screenshots/
+│   ├── 01-cluster-nodes.png
+│   ├── 02-system-pods.png
+│   ├── 03-nginx-3-replicas.png
+│   ├── 04-nginx-6-replicas.png
+│   ├── 05-nginx-six-running-pods.png
+│   ├── 06-deployment-details.png
+│   ├── 07-pod-distribution.png
+│   └── 08-kubernetes-events.png
+│
+├── architecture.png
+├── command-reference.md
+├── experiment-report.md
+├── kind-config.yaml
+├── web-deployment.yaml
+└── README.md
+```
 
-## 9. Result
+## Results
 
-A three-node Kubernetes cluster was created using Kind. An NGINX application was successfully deployed and its replica count was increased from three to six using Kubernetes scaling commands.
+The experiment demonstrates:
 
-The experiment demonstrated basic multi-node cluster management, application deployment, scaling, and inspection of Kubernetes resources.
+- Successful creation of a three-node Kubernetes cluster.
+- Inspection of Kubernetes system components.
+- Successful deployment of NGINX with three replicas.
+- Scaling of the application to six replicas.
+- Inspection of running Pods and their node distribution.
+- Examination of Deployment details and Kubernetes events.
 
-## 10. Learning Outcomes
+## Learning Outcomes
 
-Through this experiment, the following concepts were understood:
+Through this experiment, the following concepts were explored:
 
-- Basic Kubernetes cluster architecture.
-- Difference between control-plane and worker nodes.
-- Role of Kind in creating local Kubernetes clusters.
-- Use of kubectl to manage Kubernetes resources.
-- Deployment of containerized applications.
-- Horizontal scaling of application replicas.
-- Inspection of Pods, node distribution, and cluster events.
+- Kubernetes multi-node architecture.
+- Control-plane and worker-node responsibilities.
+- Containerized application deployment.
+- Kubernetes Deployments and replica management.
+- Horizontal scaling.
+- Pod distribution and cluster monitoring.
 
-## 11. Repository Contents
+## Additional Documentation
 
-The GitHub repository contains the following supporting materials:
+- [Experiment Report](experiment-report.md)
+- [Command Reference](command-reference.md)
+- [Troubleshooting Guide](docs/troubleshooting.md)
 
-- `config/kind-config.yaml` – Kind cluster configuration.
-- `manifests/web-deployment.yaml` – Additional reusable NGINX Deployment manifest.
-- `screenshots/` – Screenshots captured during the lab implementation.
-- `docs/` – Experiment report, command reference, and troubleshooting documentation.
+## Author
 
-**Note:** The original NGINX deployment was created using the `kubectl create deployment` command. The YAML manifest in the repository is provided as an additional reusable configuration.
+GitHub: [shettisrushti09-sketch](https://github.com/shettisrushti09-sketch)
+
+---
+
+**Academic Laboratory Project – Kubernetes Multi-Node Cluster Setup and Application Scaling**
